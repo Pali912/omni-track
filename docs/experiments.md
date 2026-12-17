@@ -77,3 +77,76 @@ Status: Successful
 This experiment is an inference smoke test.
 The image is not a pedestrian-specific evaluation sample.
 No detection accuracy or mAP claims are made.
+
+## DET-005 — MOT17 Dataset Validation
+
+Status: Structural validation successful.
+
+Dataset:
+- MOT17 training split
+- FRCNN variants
+- Seven underlying sequences
+- 5,316 images
+- 204,701 total annotations
+- 112,297 valid pedestrian annotations
+
+Image verification:
+- All 5,316 images verified.
+- Sequence metadata validated.
+- Frame numbering validated.
+- Ground-truth annotation parsing successful.
+
+Boundary analysis:
+- 26,122 annotations extend beyond image boundaries.
+- This is consistent with the MOTChallenge annotation
+  convention of annotating the full extent of cropped people.
+
+Policy:
+- Original annotations are preserved.
+- No bounding boxes are automatically clipped.
+- Distractor preprocessing follows MOTChallenge conventions.
+- Boundary cases are documented for evaluation.
+
+Dataset manifest:
+D:/omni-track-data/manifests/
+mot17_train_frcnn_manifest.json
+
+## DET-005 — MOT17 Dataset Validation
+
+Status: Successful
+
+- Dataset: MOT17 training split
+- Selected variant: FRCNN
+- Sequences validated: 7
+- Images verified: 5,316 / 5,316
+- Total annotations: 204,701
+- Valid pedestrian annotations: 112,297
+- All sequence metadata validated.
+- Original annotations preserved.
+- Boundary annotations visually inspected.
+
+## DET-006 — MOT17 Pedestrian Detection Pilot
+
+Status: Preliminary results
+
+- Model: RT-DETR-R18
+- GPU: NVIDIA RTX 4050 Laptop GPU
+- Precision: FP32
+- Sequence: MOT17-11-FRCNN
+- Frames evaluated: 100
+- Prediction confidence floor: 0.001
+- Operating-point confidence: 0.30
+
+Results:
+- AP50: 0.520913
+- mAP50-95: 0.351908
+- Mean latency: 62.023 ms
+- P95 latency: 65.414 ms
+- Effective FPS: 13.886
+- Ground-truth pedestrians: 1,439
+- Predictions after preprocessing: 10,855
+
+Note:
+These are preliminary custom-evaluator pilot results.
+Full seven-sequence benchmarking and protocol validation
+remain pending. 
