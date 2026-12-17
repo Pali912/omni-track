@@ -22,13 +22,17 @@ dev = [
 [tool.setuptools.packages.find]
 include = ["omnitrack*"]
 
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-ra"
-
 [tool.ruff]
 line-length = 100
 target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+python_files = ["test_*.py"]
+markers = [
+    "gpu: tests requiring CUDA-enabled NVIDIA GPU",
+]
