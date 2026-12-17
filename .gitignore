@@ -58,3 +58,24 @@ build/
 # Local caches and temporary files
 .cache/
 .tmp/
+
+# OmniTrack datasets and generated artifacts
+datasets/
+data/
+outputs/
+runs/
+checkpoints/
+embeddings/
+videos/
+
+# Model weights and inference engines
+*.pt
+*.pth
+*.onnx
+*.engine
+*.safetensors
+
+# Development caches
+.cache/
+.pytest_cache/
+.ruff_cache/
