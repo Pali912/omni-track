@@ -150,3 +150,41 @@ Note:
 These are preliminary custom-evaluator pilot results.
 Full seven-sequence benchmarking and protocol validation
 remain pending. 
+
+## Experiment: Full MOT17 RT-DETR-R18 FP32 Baseline
+
+- Dataset: MOT17 train, FRCNN variant
+- Sequences: 7
+- Frames: 5,316
+- Ground-truth pedestrians: 112,297
+- Model: PekingU/rtdetr_r18vd
+- Precision: FP32
+- Prediction confidence floor: 0.001
+- Operating confidence threshold: 0.30
+- Evaluation: OmniTrack custom 101-point pedestrian AP
+- IoU thresholds: 0.50 to 0.95
+
+### Pooled results
+
+- AP50: 0.588283
+- mAP50-95: 0.310251
+- Effective FPS: 11.638
+- Frame-weighted mean latency: 66.606 ms
+- Predictions evaluated: 425,729
+
+### Per-sequence results
+
+| Sequence | AP50 | mAP50-95 |
+|---|---:|---:|
+| MOT17-02-FRCNN | 0.4342 | 0.2334 |
+| MOT17-04-FRCNN | 0.6286 | 0.3553 |
+| MOT17-05-FRCNN | 0.7037 | 0.3270 |
+| MOT17-09-FRCNN | 0.7462 | 0.4505 |
+| MOT17-10-FRCNN | 0.6334 | 0.3054 |
+| MOT17-11-FRCNN | 0.6772 | 0.4393 |
+| MOT17-13-FRCNN | 0.5996 | 0.2710 |
+
+Results:
+D:\omni-track-data\outputs\detection\mot17_full\full_frcnn_rtdetr_r18_fp32
+
+Note: These are custom detection AP metrics, not official MOTChallenge tracking metrics.
