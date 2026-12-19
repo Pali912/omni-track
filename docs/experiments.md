@@ -188,3 +188,54 @@ Results:
 D:\omni-track-data\outputs\detection\mot17_full\full_frcnn_rtdetr_r18_fp32
 
 Note: These are custom detection AP metrics, not official MOTChallenge tracking metrics.
+
+## Experiment: MOT17 Full Detection Error Analysis
+
+Dataset: MOT17 train, FRCNN
+Frames: 5,316
+Sequences: 7
+Ground-truth pedestrians: 112,297
+
+Operating point:
+- Confidence threshold: 0.30
+- IoU threshold: 0.50
+
+### Pooled metrics
+
+- True positives: 58,046
+- False positives: 18,181
+- False negatives: 54,251
+- Precision: 0.761489
+- Recall: 0.516897
+- F1: 0.615794
+- AP50: 0.588283
+- mAP50-95: 0.310251
+
+### Recall by relative pedestrian height
+
+| Category | TP | GT | Recall |
+|---|---:|---:|---:|
+| Small | 680 | 4,653 | 0.1461 |
+| Medium | 16,595 | 47,813 | 0.3471 |
+| Large | 40,771 | 59,831 | 0.6814 |
+
+### Recall by visibility
+
+| Category | TP | GT | Recall |
+|---|---:|---:|---:|
+| Low | 8,091 | 45,904 | 0.1763 |
+| Medium | 9,854 | 18,098 | 0.5445 |
+| High | 40,101 | 48,295 | 0.8303 |
+
+### Main observations
+
+1. Low-visibility pedestrian detection is a major weakness.
+2. Small pedestrians have substantially lower recall.
+3. MOT17-02 has the lowest sequence-level F1.
+4. MOT17-04 has high precision but substantial missed detections.
+5. MOT17-09 has the strongest sequence-level F1.
+
+These are custom OmniTrack diagnostic metrics, not official MOTChallenge tracking metrics.
+
+Results:
+D:\omni-track-data\outputs\detection\mot17_full\full_frcnn_rtdetr_r18_fp32\error_analysis
