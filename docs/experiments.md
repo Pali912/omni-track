@@ -239,3 +239,69 @@ These are custom OmniTrack diagnostic metrics, not official MOTChallenge trackin
 
 Results:
 D:\omni-track-data\outputs\detection\mot17_full\full_frcnn_rtdetr_r18_fp32\error_analysis
+
+
+## Experiment: OmniTrack SORT — Full MOT17 FRCNN Tracking Evaluation
+
+### Experimental configuration
+
+- Tracker: OmniTrack SORT
+- Detector: RT-DETR-R18 FP32
+- Dataset: MOT17 training split, FRCNN variant
+- Sequences: 7
+- Frames: 5,316
+- Ground-truth pedestrian detections: 112,297
+- Detection confidence threshold: 0.30
+- IoU association threshold: 0.30
+- Minimum track hits: 3
+- Maximum track age: 30 frames
+- Evaluation toolkit: TrackEval
+- Evaluation metrics: HOTA, CLEAR, Identity
+- MOT17 preprocessing: Enabled
+
+### Combined tracking results
+
+| Metric | Result |
+|---|---:|
+| HOTA | 37.764 |
+| DetA | 37.698 |
+| AssA | 38.476 |
+| MOTA | 37.840 |
+| IDF1 | 43.727 |
+| IDP | 57.540 |
+| IDR | 35.262 |
+| ID switches | 1,223 |
+| False positives | 12,551 |
+| False negatives | 56,030 |
+| Fragmentations | 2,058 |
+| Mostly tracked | 126 |
+| Partially tracked | 257 |
+| Mostly lost | 163 |
+
+### Per-sequence results
+
+| Sequence | HOTA | MOTA | IDF1 |
+|---|---:|---:|---:|
+| MOT17-02-FRCNN | 29.431 | 21.710 | 35.628 |
+| MOT17-04-FRCNN | 40.201 | 42.044 | 46.529 |
+| MOT17-05-FRCNN | 43.565 | 41.680 | 57.076 |
+| MOT17-09-FRCNN | 43.769 | 50.817 | 50.582 |
+| MOT17-10-FRCNN | 29.557 | 39.131 | 32.532 |
+| MOT17-11-FRCNN | 44.680 | 42.423 | 46.794 |
+| MOT17-13-FRCNN | 32.970 | 33.053 | 41.091 |
+
+### Research observations
+
+1. IoU-based association provides a functional SORT baseline.
+2. Detection coverage remains a significant limitation.
+3. Identity association requires improvement.
+4. MOT17-02 and MOT17-10 are particularly challenging.
+5. Appearance-based Re-ID and low-confidence detection association are promising next research directions.
+
+These results represent the seven-sequence MOT17 FRCNN training subset, not the official MOT17 test benchmark.
+
+### Output configuration
+
+- SORT results: D:\omni-track-data\outputs\tracking\mot17_sort_rtdetr_r18_conf030
+- Evaluation data: D:\omni-track-data\tracking_evaluation
+- Evaluator: TrackEval
