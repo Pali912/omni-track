@@ -305,3 +305,67 @@ These results represent the seven-sequence MOT17 FRCNN training subset, not the 
 - SORT results: D:\omni-track-data\outputs\tracking\mot17_sort_rtdetr_r18_conf030
 - Evaluation data: D:\omni-track-data\tracking_evaluation
 - Evaluator: TrackEval
+
+
+## Experiment: OmniTrack ByteTrack — Full MOT17 Evaluation
+
+### Configuration
+
+- Detector: RT-DETR-R18 FP32
+- Tracker: OmniTrack ByteTrack-style two-stage association
+- Dataset: MOT17 FRCNN training subset
+- Sequences: 7
+- Frames: 5,316
+- High confidence threshold: 0.50
+- Low confidence threshold: 0.10
+- New track threshold: 0.60
+- High-stage IoU: 0.20
+- Low-stage IoU: 0.10
+- Maximum track age: 30
+- Minimum hits: 3
+- Evaluation: TrackEval
+- Metrics: HOTA, CLEAR, Identity
+- MOT17 preprocessing: Enabled
+
+### Combined results
+
+| Metric | SORT | ByteTrack |
+|---|---:|---:|
+| HOTA | 37.764 | 37.833 |
+| DetA | 37.698 | 32.596 |
+| AssA | 38.476 | 44.392 |
+| MOTA | 37.840 | 32.672 |
+| IDF1 | 43.727 | 43.561 |
+| ID switches | 1223 | 379 |
+| False positives | 12551 | 10221 |
+| False negatives | 56030 | 65007 |
+
+### ByteTrack diagnostics
+
+- Frames processed: 5,316
+- Track observations emitted: 59,917
+- High-stage matches: 44,668
+- Low-stage recovery matches: 15,816
+- Sequence-local track IDs (summed): 500
+
+### Research observations
+
+1. ByteTrack increased AssA by 5.916 percentage points.
+2. Identity switches decreased by approximately 69%.
+3. False positives decreased by 2,330.
+4. False negatives increased by 8,977.
+5. MOTA decreased by 5.168 percentage points.
+6. Overall HOTA remained nearly unchanged.
+7. MOT17-10 showed the strongest HOTA improvement.
+8. MOT17-02 requires further investigation.
+
+Conclusion:
+Two-stage association improved identity association and reduced
+identity switches, but detection coverage declined under the
+current confidence and track-creation thresholds.
+
+These are development results on the seven-sequence MOT17 FRCNN
+training subset, not official test-set leaderboard results.
+
+Results:
+D:\omni-track-data\outputs\tracking\mot17_bytetrack_rtdetr_r18
