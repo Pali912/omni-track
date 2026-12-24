@@ -1,0 +1,26 @@
+project:
+  name: OmniTrack
+  phase: detection_baseline
+  version: v0.1
+
+model:
+  architecture: RT-DETR
+  checkpoint: PekingU/rtdetr_r18vd
+  local_files_only: true
+  device: auto
+  confidence_threshold: 0.30
+  use_fp16: false
+
+benchmark:
+  enabled: true
+  warmup_iterations: 5
+  measured_iterations: 30
+
+storage:
+  sample_image: D:/omni-track-data/sample-images/coco_sample.jpg
+  output_dir: D:/omni-track-data/outputs/detection
+  benchmark:
+  enabled: true
+  warmup_iterations: 5
+  measured_iterations: 30
+
