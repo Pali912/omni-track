@@ -41,6 +41,7 @@ class KalmanBoxFilter:
 
     STATE_DIM = 7
     OBSERVATION_DIM = 4
+    POSITION_DIM = 2
 
     def __init__(self, bbox: Sequence[float] | NDArray[np.floating]) -> None:
         measurement = self._bbox_to_measurement(bbox)
@@ -55,11 +56,10 @@ class KalmanBoxFilter:
         self.F[2, 6] = 1.0
 
         # Only position/shape components are directly observed.
-        self.H: FloatArray = np.zeros(
-            (self.OBSERVATION_DIM, self.STATE_DIM), dtype=np.float64
-        )
+        self.H: FloatArray = np.zeros((self.OBSERVATION_DIM, self.STATE_DIM), dtype=np.float64)
         self.H[: self.OBSERVATION_DIM, : self.OBSERVATION_DIM] = np.eye(
-            self.OBSERVATION_DIM, dtype=np.float64
+            self.OBSERVATION_DIM,
+            dtype=np.float64,
         )
 
         # Initial uncertainty: velocity is much less certain than position.
@@ -97,14 +97,12 @@ class KalmanBoxFilter:
             raise ValueError(
                 "Bounding box must have shape (4,) in (x1, y1, x2, y2) format."
             )
-
         if not np.isfinite(values).all():
             raise ValueError("Bounding-box coordinates must be finite.")
 
         x1, y1, x2, y2 = values
         if x2 <= x1 or y2 <= y1:
             raise ValueError("Bounding box must have positive width and height.")
-
         return values
 
     @classmethod
@@ -121,10 +119,7 @@ class KalmanBoxFilter:
         center_y = y1 + height / 2.0
         area = width * height
         aspect_ratio = width / height
-
-        return np.array(
-            [center_x, center_y, area, aspect_ratio], dtype=np.float64
-        )
+        return np.array([center_x, center_y, area, aspect_ratio], dtype=np.float64)
 
     def to_bbox(self) -> FloatArray:
         """Return the current state estimate as an ``xyxy`` bounding box.
@@ -138,10 +133,8 @@ class KalmanBoxFilter:
         center_y = float(self.x[1, 0])
         area = max(float(self.x[2, 0]), _EPSILON)
         aspect_ratio = max(float(self.x[3, 0]), _EPSILON)
-
         width = float(np.sqrt(area * aspect_ratio))
         height = area / width
-
         return np.array(
             [
                 center_x - width / 2.0,
@@ -163,6 +156,47 @@ class KalmanBoxFilter:
         """Return a copy of the state covariance matrix."""
 
         return self.P.copy()
+
+    def squared_mahalanobis_distance(
+        self,
+        bbox: Sequence[float] | NDArray[np.floating],
+        *,
+        position_only: bool = True,
+    ) -> float:
+        """Measure a detection's residual from the current Kalman prediction.
+
+        The default uses only the observed center coordinates ``(cx, cy)``.
+        Its squared distance follows a two-degree-of-freedom chi-square gate,
+        making thresholds such as 5.991 (95%) and 9.210 (99%) appropriate.
+        Set ``position_only=False`` to include area and aspect ratio, which
+        yields a four-dimensional residual and requires a four-DoF threshold.
+
+        This method does not modify the filter state or covariance. Call it
+        after :meth:`predict` when using the prediction for the current frame.
+        """
+
+        if not isinstance(position_only, bool):
+            raise TypeError("position_only must be a bool.")
+
+        measurement = self._bbox_to_measurement(bbox)
+        dimensions = self.POSITION_DIM if position_only else self.OBSERVATION_DIM
+
+        predicted_measurement = (self.H @ self.x)[:dimensions, 0]
+        innovation = measurement[:dimensions] - predicted_measurement
+        innovation_covariance = self.H @ self.P @ self.H.T + self.R
+        covariance = innovation_covariance[:dimensions, :dimensions]
+
+        try:
+            solved = np.linalg.solve(covariance, innovation)
+        except np.linalg.LinAlgError as exc:
+            raise RuntimeError("Kalman innovation covariance is singular.") from exc
+
+        distance = float(innovation @ solved)
+        if not np.isfinite(distance):
+            raise RuntimeError("Mahalanobis distance is not finite.")
+        # Round-off can produce a tiny negative value for a theoretically
+        # non-negative quadratic form.
+        return max(distance, 0.0)
 
     def _symmetrize_covariance(self) -> None:
         """Remove small numerical asymmetries introduced by matrix operations."""
@@ -189,19 +223,12 @@ class KalmanBoxFilter:
         if self.time_since_update > 0:
             self.hit_streak = 0
         self.time_since_update += 1
-
         return self.to_bbox()
 
-    def update(
-        self,
-        bbox: Sequence[float] | NDArray[np.floating],
-    ) -> FloatArray:
+    def update(self, bbox: Sequence[float] | NDArray[np.floating]) -> FloatArray:
         """Correct the predicted state using a detected ``xyxy`` box."""
 
-        measurement = self._bbox_to_measurement(bbox).reshape(
-            self.OBSERVATION_DIM, 1
-        )
-
+        measurement = self._bbox_to_measurement(bbox).reshape(self.OBSERVATION_DIM, 1)
         innovation = measurement - self.H @ self.x
         innovation_covariance = self.H @ self.P @ self.H.T + self.R
         covariance_observation = self.P @ self.H.T
@@ -209,9 +236,9 @@ class KalmanBoxFilter:
         # K = P H^T (H P H^T + R)^-1. Solve the linear system instead of
         # explicitly computing a matrix inverse.
         kalman_gain = np.linalg.solve(
-            innovation_covariance, covariance_observation.T
+            innovation_covariance,
+            covariance_observation.T,
         ).T
-
         self.x = self.x + kalman_gain @ innovation
 
         # Joseph-form covariance update is more numerically stable than the
@@ -227,5 +254,4 @@ class KalmanBoxFilter:
         self.time_since_update = 0
         self.hits += 1
         self.hit_streak += 1
-
         return self.to_bbox()

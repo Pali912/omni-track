@@ -28,10 +28,8 @@ def validate_detection(detection: Detection) -> tuple[float, float, float, float
 
     if not isinstance(detection, Detection):
         raise TypeError("Each detection must be an omnitrack Detection instance.")
-
     if not isinstance(detection.label, str) or not detection.label.strip():
         raise ValueError("Detection label must be a non-empty string.")
-
     if not math.isfinite(float(detection.confidence)):
         raise ValueError("Detection confidence must be finite.")
     if not 0.0 <= float(detection.confidence) <= 1.0:
@@ -45,14 +43,11 @@ def validate_detection(detection: Detection) -> tuple[float, float, float, float
     )
     if not all(math.isfinite(value) for value in coordinates):
         raise ValueError("Detection bounding-box coordinates must be finite.")
-
     x1, y1, x2, y2 = coordinates
     if x2 <= x1 or y2 <= y1:
         raise ValueError("Detection bounding box must have positive width and height.")
-
     if int(detection.label_id) < 0:
         raise ValueError("Detection label_id must be non-negative.")
-
     return coordinates
 
 
@@ -97,7 +92,6 @@ class Track:
             raise ValueError("max_age must be a non-negative integer.")
 
         bbox = validate_detection(detection)
-
         self.track_id = track_id
         self.min_hits = min_hits
         self.max_age = max_age
@@ -105,11 +99,7 @@ class Track:
         self.label_id = int(detection.label_id)
         self.label = detection.label
         self.confidence = float(detection.confidence)
-        self.status = (
-            TrackStatus.CONFIRMED
-            if min_hits == 1
-            else TrackStatus.TENTATIVE
-        )
+        self.status = TrackStatus.CONFIRMED if min_hits == 1 else TrackStatus.TENTATIVE
         self._prediction_pending = False
 
     @property
@@ -151,9 +141,25 @@ class Track:
 
     @property
     def is_deleted(self) -> bool:
-        """Whether this track has reached its terminal deleted state."""
+        """Whether the track has reached its terminal deleted state."""
 
         return self.status == TrackStatus.DELETED
+
+    def squared_mahalanobis_distance(self, detection: Detection) -> float:
+        """Return the predicted center's squared Mahalanobis distance to a detection.
+
+        The track must have been predicted for the current frame before this
+        method is called. The underlying Kalman query is read-only.
+        """
+
+        if self.is_deleted:
+            raise RuntimeError("Cannot calculate motion distance for a deleted track.")
+        if not self._prediction_pending:
+            raise RuntimeError(
+                "A track must be predicted before calculating motion distance."
+            )
+        bbox = validate_detection(detection)
+        return self.kalman_filter.squared_mahalanobis_distance(bbox, position_only=True)
 
     def predict(self) -> tuple[float, float, float, float]:
         """Advance this track by one frame and return its predicted box."""
@@ -161,9 +167,7 @@ class Track:
         if self.is_deleted:
             raise RuntimeError("Cannot predict a deleted track.")
         if self._prediction_pending:
-            raise RuntimeError(
-                "Track has already been predicted for this update cycle."
-            )
+            raise RuntimeError("Track has already been predicted for this update cycle.")
         values = self.kalman_filter.predict()
         self._prediction_pending = True
         return tuple(float(value) for value in values)
@@ -187,7 +191,6 @@ class Track:
         if self.status in {TrackStatus.TENTATIVE, TrackStatus.LOST}:
             if self.status == TrackStatus.LOST or self.hit_streak >= self.min_hits:
                 self.status = TrackStatus.CONFIRMED
-
         return self.snapshot()
 
     def mark_missed(self) -> TrackStatus:
@@ -200,14 +203,9 @@ class Track:
 
         if self.is_deleted:
             return self.status
-
         if not self._prediction_pending:
-            raise RuntimeError(
-                "A track must be predicted before it can be marked missed."
-            )
+            raise RuntimeError("A track must be predicted before it can be marked missed.")
 
-        # A tentative identity has not accumulated enough evidence to survive
-        # an interruption. Reset its consecutive-hit streak before deletion.
         self.kalman_filter.hit_streak = 0
         self._prediction_pending = False
 
@@ -217,7 +215,6 @@ class Track:
             self.status = TrackStatus.DELETED
         else:
             self.status = TrackStatus.LOST
-
         return self.status
 
     def snapshot(self) -> TrackSnapshot:
