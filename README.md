@@ -22,7 +22,7 @@ The project emphasizes implementing core algorithms, conducting controlled exper
 
 ## Current implementation
 
-The following components have been implemented and tested:
+The following components have been implemented and tested.
 
 ### Object detection
 
@@ -325,8 +325,6 @@ These extensions are not prerequisites for the `v1.0` core release.
 
 ### Verified development environment
 
-The current development environment includes:
-
 | Component | Configuration |
 |---|---|
 | Operating system | Windows 11 |
@@ -392,26 +390,26 @@ Large datasets, prediction files, model weights and TrackEval outputs are kept o
 omni-track/
 ├── configs/                  # Phase-specific YAML configurations
 ├── omnitrack/
-│   ├── ingestion/             # Decode, synchronize and manage streams
-│   ├── detection/             # Baselines, scratch detector, losses and evaluation
-│   ├── tracking/              # Kalman, assignment, two-stage tracking and CMC
-│   ├── reid/                  # Models, losses, samplers, training and evaluation
-│   ├── crosscam/              # Tracklets, topology, graph association and UTIG
-│   ├── temporal/              # Motion, actions, events and temporal grounding
-│   ├── search/                # Encoders, Qdrant, query parsing, reranking and TSR
-│   ├── segmentation/          # SAM 2 refinement and evidence clips
-│   ├── optim/                 # ONNX, TensorRT, quantization and profiling
-│   ├── serving/               # FastAPI and WebSocket services
-│   ├── privacy/               # Retention, redaction and audit controls
+│   ├── ingestion/            # Decode, synchronize and manage streams
+│   ├── detection/            # Baselines, scratch detector, losses and evaluation
+│   ├── tracking/             # Kalman, assignment, two-stage tracking and CMC
+│   ├── reid/                 # Models, losses, samplers, training and evaluation
+│   ├── crosscam/             # Tracklets, topology, graph association and UTIG
+│   ├── temporal/             # Motion, actions, events and temporal grounding
+│   ├── search/               # Encoders, Qdrant, query parsing, reranking and TSR
+│   ├── segmentation/         # SAM 2 refinement and evidence clips
+│   ├── optim/                # ONNX, TensorRT, quantization and profiling
+│   ├── serving/              # FastAPI and WebSocket services
+│   ├── privacy/              # Retention, redaction and audit controls
 │   └── utils/
-├── scripts/                   # Training, evaluation, data and demo entry points
-├── datasets/                  # Manifests and local-data instructions; no raw data in Git
-├── tests/                     # Unit, integration, evaluation and regression tests
-├── benchmarks/                # Benchmark protocols and result schemas
-├── dashboard/                 # React application
-├── docker/                    # Build and runtime assets
-├── docs/                      # Architecture, research, datasets and experiments
-├── results/                   # Small, versioned metrics and plots; no private video
+├── scripts/                  # Training, evaluation, data and demo entry points
+├── datasets/                 # Manifests and local-data instructions; no raw data in Git
+├── tests/                    # Unit, integration, evaluation and regression tests
+├── benchmarks/               # Benchmark protocols and result schemas
+├── dashboard/                # React application
+├── docker/                   # Build and runtime assets
+├── docs/                     # Architecture, research, datasets and experiments
+├── results/                  # Small, versioned metrics and plots; no private video
 ├── pyproject.toml
 ├── .gitignore
 └── README.md
@@ -475,4 +473,3 @@ Do not assume that every dependency or pretrained checkpoint is MIT-compatible. 
 | Phase 12: Research release | Planned |
 
 **OmniTrack is a work in progress.** Claims about accuracy, speed, scalability, or research novelty will be added only after the relevant experiments have been completed and documented.
-
