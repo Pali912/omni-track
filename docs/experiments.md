@@ -368,4 +368,78 @@ These are development results on the seven-sequence MOT17 FRCNN
 training subset, not official test-set leaderboard results.
 
 Results:
-D:\omni-track-data\outputs\tracking\mot17_bytetrack_rtdetr_r18
+D:\omni-track-data\outputs\tracking\mot17_bytetrack_rtdetr_r18git reset --mixed HEAD~1
+
+
+## ByteTrack New-Track Threshold Ablation — Full MOT17 FRCNN
+
+### Objective
+
+Evaluate the effect of changing ByteTrack's new-track confidence threshold while keeping all other tracker parameters fixed.
+
+The experiment compares BT-01 and BT-02 using cached RT-DETR detections across all seven MOT17 FRCNN training sequences.
+
+### Experimental setup
+
+- Dataset: MOT17 train, FRCNN detector variant
+- Sequences: MOT17-02, 04, 05, 09, 10, 11, 13
+- Total frames: 5,316
+- Detector: RT-DETR R18, cached FP32 predictions
+- Evaluation: TrackEval
+- Metrics: HOTA, CLEAR, Identity
+
+### Tracker configurations
+
+| Parameter | BT-01 | BT-02 |
+|---|---:|---:|
+| Track threshold | 0.50 | 0.50 |
+| Low threshold | 0.10 | 0.10 |
+| New-track threshold | 0.60 | 0.50 |
+| High IoU threshold | 0.20 | 0.20 |
+| Low IoU threshold | 0.10 | 0.10 |
+| Max age | 30 | 30 |
+| Minimum hits | 3 | 3 |
+| Class-aware association | True | True |
+
+Only the new-track threshold changes.
+
+### Combined TrackEval results
+
+| Metric | BT-01 | BT-02 |
+|---|---:|---:|
+| HOTA | 37.833 | 38.607 |
+| DetA | 32.596 | 35.295 |
+| AssA | 44.392 | 42.760 |
+| MOTA | 32.672 | 35.525 |
+| IDF1 | 43.561 | 45.338 |
+| ID switches | 379 | 435 |
+| False positives | 10,221 | 11,901 |
+| False negatives | 65,007 | 60,068 |
+
+### Sequence-level HOTA
+
+| Sequence | BT-01 | BT-02 |
+|---|---:|---:|
+| MOT17-02-FRCNN | 24.632 | 25.419 |
+| MOT17-04-FRCNN | 40.183 | 41.315 |
+| MOT17-05-FRCNN | 41.684 | 42.249 |
+| MOT17-09-FRCNN | 41.068 | 41.597 |
+| MOT17-10-FRCNN | 37.495 | 37.553 |
+| MOT17-11-FRCNN | 45.515 | 45.405 |
+| MOT17-13-FRCNN | 33.543 | 34.481 |
+
+### Analysis
+
+BT-02 improves combined HOTA by 0.774 percentage points, DetA by 2.699 percentage points, MOTA by 2.853 percentage points, and IDF1 by 1.777 percentage points.
+
+However, AssA decreases by 1.632 percentage points. ID switches increase from 379 to 435, and false positives increase from 10,221 to 11,901. False negatives decrease by 4,939.
+
+BT-02 improves detection performance and overall tracking metrics, but the increase in false positives and identity switches indicates a trade-off between track recovery and identity consistency.
+
+### Conclusion
+
+BT-02 is a promising experimental configuration, but it is not yet established as a universal replacement for BT-01.
+
+BT-01 remains the reference baseline. Further experiments should investigate track lifecycle management and association quality, particularly reducing false-positive tracks and identity switches without sacrificing detection recall.
+
+These results cover the seven FRCNN sequences from the MOT17 training split. They must not be interpreted as independent test-set results.
