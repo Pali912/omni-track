@@ -443,3 +443,75 @@ BT-02 is a promising experimental configuration, but it is not yet established a
 BT-01 remains the reference baseline. Further experiments should investigate track lifecycle management and association quality, particularly reducing false-positive tracks and identity switches without sacrificing detection recall.
 
 These results cover the seven FRCNN sequences from the MOT17 training split. They must not be interpreted as independent test-set results.
+
+
+
+## ByteTrack Track Lifecycle Ablation — Full MOT17 FRCNN
+
+### Objective
+
+Evaluate the effect of the minimum number of consecutive hits required to confirm a track.
+
+BT-02 confidence thresholds were held constant:
+- Track threshold: 0.50
+- Low threshold: 0.10
+- New-track threshold: 0.50
+
+### Experimental configurations
+
+| Configuration | Min hits |
+|---|---:|
+| LC-01 | 3 |
+| LC-02 | 4 |
+| LC-03 | 5 |
+
+All other parameters were held constant.
+
+### Dataset and evaluation
+
+- Dataset: MOT17 training split
+- Detector variant: FRCNN
+- Sequences: MOT17-02, 04, 05, 09, 10, 11, 13
+- Total frames: 5,316 per configuration
+- Evaluation framework: TrackEval
+- Metrics: HOTA, CLEAR, Identity
+
+### Combined results
+
+| Metric | LC-01 | LC-02 | LC-03 |
+|---|---:|---:|---:|
+| HOTA | 38.607 | 38.638 | 38.460 |
+| DetA | 35.295 | 34.493 | 33.921 |
+| AssA | 42.760 | 43.786 | 44.083 |
+| MOTA | 35.525 | 34.810 | 34.419 |
+| IDF1 | 45.338 | 45.432 | 45.107 |
+| ID switches | 435 | 405 | 361 |
+| FP | 11,901 | 11,053 | 10,373 |
+| FN | 60,068 | 61,748 | 62,911 |
+| Fragments | 767 | 720 | 674 |
+
+### Sequence-level HOTA
+
+| Sequence | LC-01 | LC-02 | LC-03 |
+|---|---:|---:|---:|
+| MOT17-02-FRCNN | 25.419 | 25.258 | 24.989 |
+| MOT17-04-FRCNN | 41.315 | 41.731 | 41.528 |
+| MOT17-05-FRCNN | 42.249 | 42.168 | 41.491 |
+| MOT17-09-FRCNN | 41.597 | 41.886 | 41.924 |
+| MOT17-10-FRCNN | 37.553 | 36.437 | 36.387 |
+| MOT17-11-FRCNN | 45.405 | 45.559 | 46.106 |
+| MOT17-13-FRCNN | 34.481 | 34.335 | 33.783 |
+
+### Analysis
+
+Increasing min_hits reduces false positives, identity switches, and track fragmentation.
+
+LC-02 achieves the highest combined HOTA and IDF1, with modest improvements over LC-01. LC-03 achieves the lowest ID switches and false positives, but increases false negatives and slightly reduces HOTA and IDF1.
+
+### Conclusion
+
+LC-02 (min_hits=4) is the preferred experimental candidate because it provides the best overall balance in this evaluation.
+
+LC-01 remains the reference baseline. LC-03 is retained as a conservative alternative.
+
+These results are from the seven FRCNN sequences in the MOT17 training split and are not independent test-set results.
